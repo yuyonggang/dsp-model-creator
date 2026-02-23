@@ -1,0 +1,33 @@
+{
+  "definitions": {
+    "USER_INFO_TABLE": {
+      "kind": "entity",
+      "elements": {
+        "USER_ID": {
+          "@EndUserText.label": "User ID",
+          "type": "cds.Integer",
+          "key": true,
+          "notNull": true
+        },
+        "USER_NAME": {
+          "@EndUserText.label": "User Name",
+          "type": "cds.String",
+          "length": 100,
+          "notNull": true
+        },
+        "EMAIL": {
+          "@EndUserText.label": "Email",
+          "type": "cds.String",
+          "length": 200,
+          "notNull": true
+        },
+        "CREATED_DATE": {
+          "@EndUserText.label": "Created Date",
+          "type": "cds.Date",
+          "notNull": true
+        }
+      },
+      "@EndUserText.label": "User Information Table"
+    }
+  }
+}

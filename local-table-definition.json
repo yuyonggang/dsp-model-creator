@@ -1,0 +1,32 @@
+{
+  "definitions": {
+    "TEST_LOCAL_TABLE": {
+      "kind": "entity",
+      "elements": {
+        "ID": {
+          "@EndUserText.label": "ID",
+          "type": "cds.Integer",
+          "key": true,
+          "notNull": true
+        },
+        "NAME": {
+          "@EndUserText.label": "NAME",
+          "type": "cds.String",
+          "length": 100,
+          "notNull": true
+        },
+        "DESCRIPTION": {
+          "@EndUserText.label": "DESCRIPTION",
+          "type": "cds.String",
+          "length": 255
+        },
+        "CREATED_DATE": {
+          "@EndUserText.label": "CREATED_DATE",
+          "type": "cds.Date",
+          "notNull": true
+        }
+      },
+      "@EndUserText.label": "TEST_LOCAL_TABLE"
+    }
+  }
+}
