@@ -22,12 +22,13 @@ This project demonstrates how to use the `@sap/datasphere-cli` tool to create an
 ### 4. Skill Development
 - Created a custom skill `dsp-model-creator` for SAP Datasphere model creation
 - Documented the skill with detailed instructions and examples
+- Merged view creation functionality into the existing skill
 - Tested the skill with actual model creation scenarios
 
 ## SAP Datasphere Model Creator Skill
 
 ### Overview
-The `dsp-model-creator` skill provides comprehensive guidance for creating various SAP Datasphere models using the `@sap/datasphere-cli` tool.
+The `dsp-model-creator` skill provides comprehensive guidance for creating various SAP Datasphere models using the `@sap/datasphere-cli` tool, including local tables, views, and other modeling objects.
 
 ### Usage
 
@@ -63,11 +64,92 @@ The `dsp-model-creator` skill provides comprehensive guidance for creating vario
    datasphere objects local-tables create --file-path <definition-file.json> --space <space-name> --host <tenant-url>
    ```
 
+#### Creating a View
+1. **Prepare JSON Definition File**:
+   ```json
+   {
+     "definitions": {
+       "VIEW_NAME": {
+         "kind": "entity",
+         "elements": {
+           "COLUMN1": {
+             "@EndUserText.label": "Column 1 Label",
+             "type": "cds.String",
+             "length": 100,
+             "notNull": true
+           },
+           "COLUMN2": {
+             "@EndUserText.label": "Column 2 Label",
+             "type": "cds.Decimal",
+             "precision": 31,
+             "scale": 10
+           }
+         },
+         "query": {
+           "SELECT": {
+             "from": {
+               "ref": [
+                 "SOURCE_TABLE"
+               ],
+               "as": "ST"
+             },
+             "columns": [
+               {
+                 "ref": [
+                   "ST",
+                   "SOURCE_COLUMN1"
+                 ]
+               },
+               {
+                 "ref": [
+                   "ST",
+                   "SOURCE_COLUMN2"
+                 ]
+               }
+             ],
+             "where": [
+               {
+                 "ref": [
+                   "ST",
+                   "SOURCE_COLUMN1"
+                 ]
+               },
+               "=",
+               {
+                 "val": "some value"
+               }
+             ]
+           }
+         },
+         "@EndUserText.label": "View Label",
+         "@DataWarehouse.businessDefinition.description": "View description",
+         "@DataWarehouse.businessDefinition.purpose": "View purpose",
+         "@ObjectModel.modelingPattern": {
+           "#": "DATA_STRUCTURE"
+         },
+         "@ObjectModel.supportedCapabilities": [
+           {
+             "#": "DATA_STRUCTURE"
+           }
+         ]
+       }
+     }
+   }
+   ```
+
+2. **Execute Create Command**:
+   ```bash
+   datasphere objects views create --file-path <definition-file.json> --space <space-name> --host <tenant-url>
+   ```
+
 #### Creating Other Models
+*(Note: These model types have not been fully tested. Use with caution.)*
+
 Similar steps apply for creating other modeling objects:
-- **Views**: `datasphere objects views create --file-path <definition-file.json> --space <space-name> --host <tenant-url>`
 - **Analytic Models**: `datasphere objects analytic-models create --file-path <definition-file.json> --space <space-name> --host <tenant-url>`
 - **Data Flows**: `datasphere objects data-flows create --file-path <definition-file.json> --space <space-name> --host <tenant-url>`
+- **Replication Flows**: `datasphere objects replication-flows create --file-path <definition-file.json> --space <space-name> --host <tenant-url>`
+- **Transformation Flows**: `datasphere objects transformation-flows create --file-path <definition-file.json> --space <space-name> --host <tenant-url>`
 
 ### Authentication Methods
 
@@ -129,6 +211,71 @@ Similar steps apply for creating other modeling objects:
    datasphere objects local-tables read --name USER_INFO_TABLE --space SAP_SCT --host https://dwc-field-training.eu10.hcs.cloud.sap
    ```
 
+### Example: Creating a Simple View
+
+1. **Create definition file** (`simple-view.json`):
+   ```json
+   {
+     "definitions": {
+       "SIMPLE_VIEW": {
+         "kind": "entity",
+         "elements": {
+           "ID": {
+             "@EndUserText.label": "ID",
+             "type": "cds.Integer",
+             "notNull": true
+           },
+           "NAME": {
+             "@EndUserText.label": "Name",
+             "type": "cds.String",
+             "length": 100
+           }
+         },
+         "query": {
+           "SELECT": {
+             "from": {
+               "ref": [
+                 "TEST_LOCAL_TABLE"
+               ],
+               "as": "T"
+             },
+             "columns": [
+               {
+                 "ref": [
+                   "T",
+                   "ID"
+                 ]
+               },
+               {
+                 "ref": [
+                   "T",
+                   "NAME"
+                 ]
+               }
+             ]
+           }
+         },
+         "@EndUserText.label": "Simple View",
+         "@DataWarehouse.businessDefinition.description": "A simple view example",
+         "@DataWarehouse.businessDefinition.purpose": "Demonstrate view creation",
+         "@ObjectModel.modelingPattern": {
+           "#": "DATA_STRUCTURE"
+         },
+         "@ObjectModel.supportedCapabilities": [
+           {
+             "#": "DATA_STRUCTURE"
+           }
+         ]
+       }
+     }
+   }
+   ```
+
+2. **Execute command**:
+   ```bash
+   datasphere objects views create --file-path simple-view.json --space SAP_SCT --host https://dwc-field-training.eu10.hcs.cloud.sap
+   ```
+
 ## Troubleshooting
 
 ### Common Issues
@@ -144,6 +291,10 @@ Similar steps apply for creating other modeling objects:
 
 4. **Model Already Exists**:
    - Use `update` command instead of `create`
+
+5. **Invalid Source Table**:
+   - Ensure source tables exist in the same space
+   - Check table names for typos
 
 ### Error Messages
 - **"Failed to create an object from a JSON file or input string"**: Check JSON format and table name uniqueness

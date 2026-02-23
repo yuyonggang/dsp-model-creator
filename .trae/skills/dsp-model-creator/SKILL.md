@@ -57,14 +57,98 @@ Create a JSON file with the following structure:
 datasphere objects local-tables create --file-path <definition-file.json> --space <space-name> --host <tenant-url>
 ```
 
-### 2. Create Other Models
+### 2. Create View
+
+#### Step 1: Prepare JSON Definition File
+
+Create a JSON file with the following structure, based on the observed view structure:
+
+```json
+{
+  "definitions": {
+    "VIEW_NAME": {
+      "kind": "entity",
+      "elements": {
+        "COLUMN1": {
+          "@EndUserText.label": "Column 1 Label",
+          "type": "cds.String",
+          "length": 100,
+          "notNull": true
+        },
+        "COLUMN2": {
+          "@EndUserText.label": "Column 2 Label",
+          "type": "cds.Decimal",
+          "precision": 31,
+          "scale": 10
+        }
+      },
+      "query": {
+        "SELECT": {
+          "from": {
+            "ref": [
+              "SOURCE_TABLE"
+            ],
+            "as": "ST"
+          },
+          "columns": [
+            {
+              "ref": [
+                "ST",
+                "SOURCE_COLUMN1"
+              ]
+            },
+            {
+              "ref": [
+                "ST",
+                "SOURCE_COLUMN2"
+              ]
+            }
+          ],
+          "where": [
+            {
+              "ref": [
+                "ST",
+                "SOURCE_COLUMN1"
+              ]
+            },
+            "=",
+            {
+              "val": "some value"
+            }
+          ]
+        }
+      },
+      "@EndUserText.label": "View Label",
+      "@DataWarehouse.businessDefinition.description": "View description",
+      "@DataWarehouse.businessDefinition.purpose": "View purpose",
+      "@DataWarehouse.businessDefinition.tags": [
+        {
+          "key": "TAG1",
+          "text": "Tag 1"
+        }
+      ],
+      "@ObjectModel.modelingPattern": {
+        "#": "DATA_STRUCTURE"
+      },
+      "@ObjectModel.supportedCapabilities": [
+        {
+          "#": "DATA_STRUCTURE"
+        }
+      ]
+    }
+  }
+}
+```
+
+#### Step 2: Execute Create Command
+
+```bash
+datasphere objects views create --file-path <definition-file.json> --space <space-name> --host <tenant-url>
+```
+
+### 3. Create Other Models
 
 Similar steps apply for creating other modeling objects:
-
-- **Views**:
-  ```bash
-  datasphere objects views create --file-path <definition-file.json> --space <space-name> --host <tenant-url>
-  ```
 
 - **Analytic Models**:
   ```bash
@@ -74,6 +158,16 @@ Similar steps apply for creating other modeling objects:
 - **Data Flows**:
   ```bash
   datasphere objects data-flows create --file-path <definition-file.json> --space <space-name> --host <tenant-url>
+  ```
+
+- **Replication Flows**:
+  ```bash
+  datasphere objects replication-flows create --file-path <definition-file.json> --space <space-name> --host <tenant-url>
+  ```
+
+- **Transformation Flows**:
+  ```bash
+  datasphere objects transformation-flows create --file-path <definition-file.json> --space <space-name> --host <tenant-url>
   ```
 
 ## Authentication
@@ -145,13 +239,180 @@ Similar steps apply for creating other modeling objects:
    datasphere objects local-tables create --file-path local-table.json --space SAP_SCT --host https://dwc-field-training.eu10.hcs.cloud.sap
    ```
 
-### Example 2: List Existing Models
+### Example 2: Create Simple View
+
+1. **Create definition file** (`simple-view.json`):
+   ```json
+   {
+     "definitions": {
+       "SIMPLE_VIEW": {
+         "kind": "entity",
+         "elements": {
+           "ID": {
+             "@EndUserText.label": "ID",
+             "type": "cds.Integer",
+             "notNull": true
+           },
+           "NAME": {
+             "@EndUserText.label": "Name",
+             "type": "cds.String",
+             "length": 100
+           }
+         },
+         "query": {
+           "SELECT": {
+             "from": {
+               "ref": [
+                 "TEST_LOCAL_TABLE"
+               ],
+               "as": "T"
+             },
+             "columns": [
+               {
+                 "ref": [
+                   "T",
+                   "ID"
+                 ]
+               },
+               {
+                 "ref": [
+                   "T",
+                   "NAME"
+                 ]
+               }
+             ]
+           }
+         },
+         "@EndUserText.label": "Simple View",
+         "@DataWarehouse.businessDefinition.description": "A simple view example",
+         "@DataWarehouse.businessDefinition.purpose": "Demonstrate view creation",
+         "@ObjectModel.modelingPattern": {
+           "#": "DATA_STRUCTURE"
+         },
+         "@ObjectModel.supportedCapabilities": [
+           {
+             "#": "DATA_STRUCTURE"
+           }
+         ]
+       }
+     }
+   }
+   ```
+
+2. **Execute command**:
+   ```bash
+   datasphere objects views create --file-path simple-view.json --space SAP_SCT --host https://dwc-field-training.eu10.hcs.cloud.sap
+   ```
+
+### Example 3: Create View with Join
+
+1. **Create definition file** (`join-view.json`):
+   ```json
+   {
+     "definitions": {
+       "JOIN_VIEW": {
+         "kind": "entity",
+         "elements": {
+           "USER_ID": {
+             "@EndUserText.label": "User ID",
+             "type": "cds.Integer",
+             "notNull": true
+           },
+           "USER_NAME": {
+             "@EndUserText.label": "User Name",
+             "type": "cds.String",
+             "length": 100
+           },
+           "EMAIL": {
+             "@EndUserText.label": "Email",
+             "type": "cds.String",
+             "length": 200
+           }
+         },
+         "query": {
+           "SELECT": {
+             "from": {
+               "join": "inner",
+               "args": [
+                 {
+                   "ref": [
+                     "USER_INFO_TABLE"
+                   ],
+                   "as": "U"
+                 },
+                 {
+                   "ref": [
+                     "TEST_LOCAL_TABLE"
+                   ],
+                   "as": "T"
+                 }
+               ],
+               "on": [
+                 {
+                   "ref": [
+                     "U",
+                     "USER_ID"
+                   ]
+                 },
+                 "=",
+                 {
+                   "ref": [
+                     "T",
+                     "ID"
+                   ]
+                 }
+               ]
+             },
+             "columns": [
+               {
+                 "ref": [
+                   "U",
+                   "USER_ID"
+                 ]
+               },
+               {
+                 "ref": [
+                   "U",
+                   "USER_NAME"
+                 ]
+               },
+               {
+                 "ref": [
+                   "U",
+                   "EMAIL"
+                 ]
+               }
+             ]
+           }
+         },
+         "@EndUserText.label": "Join View",
+         "@DataWarehouse.businessDefinition.description": "A view with join example",
+         "@DataWarehouse.businessDefinition.purpose": "Demonstrate join in views",
+         "@ObjectModel.modelingPattern": {
+           "#": "DATA_STRUCTURE"
+         },
+         "@ObjectModel.supportedCapabilities": [
+           {
+             "#": "DATA_STRUCTURE"
+           }
+         ]
+       }
+     }
+   }
+   ```
+
+2. **Execute command**:
+   ```bash
+   datasphere objects views create --file-path join-view.json --space SAP_SCT --host https://dwc-field-training.eu10.hcs.cloud.sap
+   ```
+
+### Example 4: List Existing Models
 
 ```bash
 datasphere objects local-tables list --space SAP_SCT --host https://dwc-field-training.eu10.hcs.cloud.sap
 ```
 
-### Example 3: Read Model Definition
+### Example 5: Read Model Definition
 
 ```bash
 datasphere objects local-tables read --name CUSTOMER_TABLE --space SAP_SCT --host https://dwc-field-training.eu10.hcs.cloud.sap
@@ -171,6 +432,10 @@ datasphere objects local-tables read --name CUSTOMER_TABLE --space SAP_SCT --hos
 
 4. **Model Already Exists**:
    - Use `update` command instead of `create`
+
+5. **Invalid Source Table**:
+   - Ensure source tables exist in the same space
+   - Check table names for typos
 
 ## Supported Model Types
 
